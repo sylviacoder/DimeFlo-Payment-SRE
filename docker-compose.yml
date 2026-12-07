@@ -1,6 +1,7 @@
-# Local stack: Postgres + payments-api, no AWS needed.
+# Local stack: Postgres + payments-api + web console, no AWS needed.
 #   docker compose up --build
-#   curl localhost:8080/readyz
+#   web console: http://localhost:3000
+#   API:         curl localhost:8081/readyz
 services:
   postgres:
     image: postgres:18-alpine
@@ -39,3 +40,10 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  web:
+    build: ./services/web
+    ports:
+      - "3000:8080"
+    depends_on:
+      - payments-api

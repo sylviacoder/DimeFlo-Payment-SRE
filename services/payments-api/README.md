@@ -9,7 +9,9 @@ Moves money between DimeFlo accounts. Every transfer is one database transaction
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/transfers` | Create a transfer |
+| `GET` | `/transfers?limit=N` | Recent transfers, newest first (default 20, max 100) |
 | `GET` | `/transfers/:id` | Look up a transfer |
+| `GET` | `/accounts` | All accounts, ordered by account number |
 | `GET` | `/accounts/:accountNumber` | Account balance |
 | `GET` | `/healthz` | Liveness (process is up, no DB check) |
 | `GET` | `/readyz` | Readiness (DB reachable, not shutting down) |

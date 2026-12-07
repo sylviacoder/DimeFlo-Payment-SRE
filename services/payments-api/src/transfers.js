@@ -74,19 +74,26 @@ async function createTransfer({ fromAccount, toAccount, amountPence, currency, c
   }
 }
 
+const TRANSFER_SELECT = `
+  SELECT t.id, fa.account_number AS from_account, ta.account_number AS to_account,
+         t.amount_pence, t.currency, t.client_reference, t.status, t.created_at
+    FROM transfers t
+    JOIN accounts fa ON fa.id = t.from_account_id
+    JOIN accounts ta ON ta.id = t.to_account_id`;
+
+// BIGINT comes back from pg as a string; amounts and balances fit safely in a JS number.
+const toTransfer = (t) => ({ ...t, amount_pence: Number(t.amount_pence) });
+const toAccount = (a) => ({ ...a, balance_pence: Number(a.balance_pence) });
+
 async function getTransfer(id) {
-  const { rows } = await pool.query(
-    `SELECT t.id, fa.account_number AS from_account, ta.account_number AS to_account,
-            t.amount_pence, t.currency, t.client_reference, t.status, t.created_at
-       FROM transfers t
-       JOIN accounts fa ON fa.id = t.from_account_id
-       JOIN accounts ta ON ta.id = t.to_account_id
-      WHERE t.id = $1`,
-    [id]
-  );
-  const t = rows[0];
-  if (!t) return null;
-  return { ...t, amount_pence: Number(t.amount_pence) };
+  const { rows } = await pool.query(`${TRANSFER_SELECT} WHERE t.id = $1`, [id]);
+  return rows[0] ? toTransfer(rows[0]) : null;
+}
+
+// Newest first. Uses transfers_created_at_idx; id breaks ties so the order is stable.
+async function listTransfers(limit) {
+  const { rows } = await pool.query(`${TRANSFER_SELECT} ORDER BY t.created_at DESC, t.id LIMIT $1`, [limit]);
+  return rows.map(toTransfer);
 }
 
 async function getAccount(accountNumber) {
@@ -94,10 +101,14 @@ async function getAccount(accountNumber) {
     "SELECT account_number, holder_name, currency, balance_pence FROM accounts WHERE account_number = $1",
     [accountNumber]
   );
-  const a = rows[0];
-  if (!a) return null;
-  // BIGINT comes back from pg as a string; balances fit safely in a JS number.
-  return { ...a, balance_pence: Number(a.balance_pence) };
+  return rows[0] ? toAccount(rows[0]) : null;
 }
 
-module.exports = { createTransfer, getTransfer, getAccount, TransferError };
+async function listAccounts() {
+  const { rows } = await pool.query(
+    "SELECT account_number, holder_name, currency, balance_pence FROM accounts ORDER BY account_number"
+  );
+  return rows.map(toAccount);
+}
+
+module.exports = { createTransfer, getTransfer, listTransfers, getAccount, listAccounts, TransferError };

@@ -1,0 +1,115 @@
+:root {
+  --ink: #14213d;
+  --ink-soft: #4a5568;
+  --line: #e2e8f0;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --accent: #0f766e;
+  --accent-dark: #115e59;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --warn: #b45309;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--ink);
+  color: #fff;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.logo { color: #5eead4; font-size: 18px; }
+.name { font-weight: 700; font-size: 20px; letter-spacing: 0.3px; }
+.sub { color: #cbd5e1; font-size: 14px; }
+
+.pill { padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.pill-ok { background: #dcfce7; color: var(--ok); }
+.pill-bad { background: #fee2e2; color: var(--bad); }
+.pill-unknown { background: #e2e8f0; color: var(--ink-soft); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  grid-template-areas: "send accounts" "transfers transfers";
+  gap: 20px;
+  padding: 24px 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.send { grid-area: send; }
+.accounts { grid-area: accounts; }
+.transfers { grid-area: transfers; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.card h2 { margin: 0 0 14px; font-size: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; }
+.muted { color: var(--ink-soft); font-size: 13px; }
+
+form { display: grid; gap: 6px; }
+label { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-top: 8px; }
+select, input {
+  font: inherit;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+}
+select:focus, input:focus { outline: 2px solid #5eead4; border-color: var(--accent); }
+button {
+  margin-top: 16px;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-dark); }
+button:disabled { background: #94a3b8; cursor: wait; }
+button.secondary { margin-top: 8px; background: #fff; color: var(--warn); border: 1px solid #f59e0b; }
+button.secondary:hover { background: #fffbeb; }
+.result.warn { color: var(--warn); }
+tr.dup td { background: #fef3c7; }
+.dup-tag { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
+
+.result { margin-top: 14px; font-size: 14px; line-height: 1.45; }
+.result.ok { color: var(--ok); }
+.result.bad { color: var(--bad); }
+.result code { font-size: 12px; color: var(--ink-soft); word-break: break-all; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+}
+td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.status-completed { color: var(--ok); font-weight: 600; }
+.empty { color: var(--ink-soft); text-align: center; padding: 18px; }
+tr.flash { animation: flash 1.5s ease-out; }
+@keyframes flash { from { background: #ccfbf1; } to { background: transparent; } }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; grid-template-areas: "send" "accounts" "transfers"; }
+}

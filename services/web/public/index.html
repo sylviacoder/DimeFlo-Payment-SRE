@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DimeFlo Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <span class="name">DimeFlo</span>
+      <span class="sub">Payments console</span>
+    </div>
+    <div id="health" class="pill pill-unknown" role="status">Checking…</div>
+  </header>
+
+  <main class="layout">
+    <section class="card send">
+      <h2>Send money</h2>
+      <form id="transfer-form" novalidate>
+        <label for="from">From account</label>
+        <select id="from" required></select>
+
+        <label for="to">To account</label>
+        <select id="to" required></select>
+
+        <label for="amount">Amount (£)</label>
+        <input id="amount" type="number" inputmode="decimal" min="0.01" max="5000" step="0.01" placeholder="25.00" required>
+
+        <button type="submit" id="send-btn">Send transfer</button>
+        <button type="button" id="retry-btn" class="secondary" title="Sends the same payment twice with the same reference, like a phone retrying after a lost reply">Send with retry</button>
+      </form>
+      <div id="result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card accounts">
+      <div class="card-head">
+        <h2>Accounts</h2>
+        <span class="muted" id="total"></span>
+      </div>
+      <table>
+        <thead><tr><th>Account</th><th>Holder</th><th class="num">Balance</th></tr></thead>
+        <tbody id="accounts-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card transfers">
+      <div class="card-head">
+        <h2>Recent transfers</h2>
+        <span class="muted">Refreshes every 5 seconds</span>
+      </div>
+      <table>
+        <thead><tr><th>Time</th><th>From</th><th>To</th><th class="num">Amount</th><th>Reference</th><th>Status</th></tr></thead>
+        <tbody id="transfers-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

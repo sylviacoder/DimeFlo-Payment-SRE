@@ -5,7 +5,7 @@ const log = require("./log");
 const chaos = require("./chaos");
 const { ping } = require("./db");
 const { validateTransfer } = require("./validate");
-const { createTransfer, getTransfer, getAccount } = require("./transfers");
+const { createTransfer, getTransfer, listTransfers, getAccount, listAccounts } = require("./transfers");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -76,12 +76,33 @@ function buildPublicApp({ isShuttingDown }) {
     }
   });
 
+  // Newest first. ?limit defaults to 20 and is capped at 100.
+  app.get("/transfers", async (req, res, next) => {
+    try {
+      const raw = req.query.limit ?? "20";
+      if (typeof raw !== "string" || !/^\d+$/.test(raw) || Number(raw) < 1) {
+        return res.status(400).json({ error: "limit must be a whole number from 1 to 100" });
+      }
+      res.json(await listTransfers(Math.min(Number(raw), 100)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.get("/transfers/:id", async (req, res, next) => {
     try {
       if (!UUID.test(req.params.id)) return res.status(400).json({ error: "invalid transfer id" });
       const transfer = await getTransfer(req.params.id);
       if (!transfer) return res.status(404).json({ error: "transfer not found" });
       res.json(transfer);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/accounts", async (req, res, next) => {
+    try {
+      res.json(await listAccounts());
     } catch (err) {
       next(err);
     }
