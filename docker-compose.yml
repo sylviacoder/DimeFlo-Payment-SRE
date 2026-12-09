@@ -34,6 +34,17 @@ services:
     environment:
       <<: *db_env
       CHAOS_ENABLED: "true"
+      # Datadog APM: load the tracer before any app code so Express and pg are traced.
+      NODE_OPTIONS: "--require dd-trace/init"
+      DD_SERVICE: payments-api
+      DD_ENV: local
+      # DD_VERSION is left unset: dd-trace reads "version" from package.json.
+      DD_AGENT_HOST: datadog-agent      # traces (8126) and DogStatsD (8125)
+      DD_LOGS_INJECTION: "true"
+    labels:
+      com.datadoghq.tags.service: payments-api
+      com.datadoghq.tags.env: local
+      com.datadoghq.ad.logs: '[{"source": "nodejs", "service": "payments-api"}]'
     ports:
       - "8081:8080"
       - "127.0.0.1:9090:9090"   # admin/chaos port bound to localhost only
@@ -43,7 +54,30 @@ services:
 
   web:
     build: ./services/web
+    labels:
+      com.datadoghq.tags.service: web
+      com.datadoghq.tags.env: local
+      com.datadoghq.ad.logs: '[{"source": "nginx", "service": "web"}]'
     ports:
       - "3000:8080"
     depends_on:
       - payments-api
+
+  # Datadog agent: receives traces, DogStatsD metrics and container logs.
+  # DD_API_KEY and DD_SITE come from .env (git-ignored). See .env.example.
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:7
+    environment:
+      DD_API_KEY: ${DD_API_KEY:?Set DD_API_KEY in .env (copy .env.example)}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_ENV: local
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"          # accept traces from other containers
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"    # accept metrics from other containers
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+      DD_CONTAINER_EXCLUDE_LOGS: "name:datadog-agent"   # don't ship the agent's own logs
+    volumes:
+      # Docker Desktop on Windows supports the socket mount. The Linux-only /proc and
+      # cgroup mounts are left out, so host-level process/cgroup metrics aren't collected.
+      - /var/run/docker.sock:/var/run/docker.sock:ro

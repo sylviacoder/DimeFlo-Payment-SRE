@@ -1,4 +1,5 @@
 const { pool } = require("./db");
+const metrics = require("./metrics");
 
 class TransferError extends Error {
   constructor(status, message) {
@@ -54,7 +55,23 @@ async function createTransfer({ fromAccount, toAccount, amountPence, currency, c
       [transfer.id, from.id, -amountPence, to.id, amountPence]
     );
 
+    // Same rule the console uses to flag DUPLICATE rows: the reference appears more than once.
+    // Runs after the account row locks, so a retry of this payment (same accounts) waits for
+    // the first copy to commit and sees it here.
+    let duplicate = false;
+    if (clientReference) {
+      const { rows: [{ count }] } = await client.query(
+        "SELECT count(*)::int AS count FROM transfers WHERE client_reference = $1",
+        [clientReference]
+      );
+      duplicate = count > 1;
+    }
+
     await client.query("COMMIT");
+
+    // Only count transfers that actually committed.
+    metrics.increment("dimeflo.transfers.created");
+    if (duplicate) metrics.increment("dimeflo.transfers.duplicate");
 
     return {
       id: transfer.id,

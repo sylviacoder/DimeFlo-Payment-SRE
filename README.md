@@ -73,6 +73,21 @@ terraform apply
 
 This creates billable AWS resources (EKS, NAT gateway, RDS). Run `terraform destroy` when you finish.
 
+## Monitoring (Datadog)
+
+The local stack ships traces, logs and metrics to Datadog through an agent container.
+
+```bash
+cp .env.example .env      # then set DD_API_KEY (and DD_SITE if you're not on datadoghq.com)
+docker compose up --build
+```
+
+- **APM:** `payments-api` is traced automatically (Express requests and Postgres queries) as service `payments-api`, env `local`.
+- **Logs:** all containers' logs are collected. `payments-api` logs carry trace IDs, so you can jump from a trace to its logs.
+- **Metrics:** `dimeflo.transfers.created` counts every transfer. `dimeflo.transfers.duplicate` counts transfers whose reference was already used: the SRE-104 double-payment bug.
+
+`.env` is git-ignored. Never commit a real API key.
+
 ## Credits
 
 The infrastructure approach was informed by the Utrains SRE-LAB training lab. DimeFlo is a separate codebase focused on payments reliability.
