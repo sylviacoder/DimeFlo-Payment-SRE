@@ -2,7 +2,7 @@
 
 Moves money between DimeFlo accounts. Every transfer is one database transaction that updates both balances and writes a double-entry ledger (a debit and a matching credit).
 
-> **Known gap (deliberate):** `POST /transfers` records the client's `clientReference` but does not enforce it. A client that retries after a timeout applies the same payment twice. This is the incident in SRE-104; SRE-105 fixes it with an idempotency key.
+> **Known gap (deliberate):** `POST /transfers` records the client's `clientReference` but does not enforce it. A client that retries after a timeout applies the same payment twice. This is the incident reproduced in SRE-555. Enforcing the reference as an idempotency key is future work.
 
 ## API
 
@@ -17,7 +17,7 @@ Moves money between DimeFlo accounts. Every transfer is one database transaction
 | `GET` | `/readyz` | Readiness (DB reachable, not shutting down) |
 
 ```bash
-curl -X POST localhost:8080/transfers -H 'content-type: application/json' \
+curl -X POST localhost:8081/transfers -H 'content-type: application/json' \
   -d '{"fromAccount":"DF-00000001","toAccount":"DF-00000002","amountPence":2500,"clientReference":"pay-001"}'
 ```
 
@@ -36,7 +36,7 @@ From the repo root:
 
 ```bash
 docker compose up --build
-curl localhost:8080/readyz
+curl localhost:8081/readyz
 ```
 
 Tests: `npm test` in this folder.
@@ -48,7 +48,7 @@ Tests: `npm test` in this folder.
 curl -X POST localhost:9090/admin/chaos -H 'content-type: application/json' -d '{"postCommitDelayMs":1500}'
 
 # 2. Send payments with retries
-k6 run -e BASE_URL=http://localhost:8080 -e DURATION=30s chaos/load/transfers-with-retries.js
+k6 run -e BASE_URL=http://localhost:8081 -e DURATION=30s chaos/load/transfers-with-retries.js
 
 # 3. Count the damage
 docker compose exec -T postgres psql -U dimeflo -d dimeflo < chaos/queries/duplicate-transfers.sql
@@ -63,7 +63,7 @@ First local run: 100 payments, each applied 3 times (original plus 2 retries): *
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PORT` / `ADMIN_PORT` | 8080 / 9090 | Public and admin ports |
+| `PORT` / `ADMIN_PORT` | 8080 / 9090 | Public and admin ports inside the container (compose publishes the public port as 8081) |
 | `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | | Database connection |
 | `PGSSLMODE` | | `require` in AWS |
 | `PG_POOL_MAX` | 10 | Connection pool size |

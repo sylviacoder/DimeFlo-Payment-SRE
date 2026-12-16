@@ -1,7 +1,7 @@
 ---
 name: Story / Task
 about: Planned reliability work
-title: "SRE-1xx: "
+title: "SRE-5xx: "
 labels: reliability
 ---
 

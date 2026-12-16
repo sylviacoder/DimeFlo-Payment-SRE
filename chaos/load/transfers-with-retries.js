@@ -2,14 +2,14 @@
 // with a timeout and automatic retries. Each logical payment has one clientReference,
 // reused on every retry, so duplicates can be counted afterwards.
 //
-// Run:  k6 run -e BASE_URL=http://localhost:8080 chaos/load/transfers-with-retries.js
+// Run:  k6 run -e BASE_URL=http://localhost:8081 chaos/load/transfers-with-retries.js
 // Then: psql ... -f chaos/queries/duplicate-transfers.sql
 
 import http from "k6/http";
 import { check } from "k6";
 import { Counter } from "k6/metrics";
 
-const BASE_URL = __ENV.BASE_URL || "http://localhost:8080";
+const BASE_URL = __ENV.BASE_URL || "http://localhost:8081"; // compose publishes the API on 8081
 const TIMEOUT = __ENV.CLIENT_TIMEOUT || "1s";
 const MAX_RETRIES = Number(__ENV.MAX_RETRIES || 2);
 const ACCOUNTS = 20;

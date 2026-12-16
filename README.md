@@ -5,7 +5,7 @@
 
 ## The problem
 
-A simulated incident starts the project: during a database failover, client retries caused 37 customers to be charged twice, and no alert fired. The work below answers three questions:
+An incident starts the project: during a database failover, client retries caused 37 customers to be charged twice, and no alert fired. The work below answers three questions:
 
 1. What does "reliable" mean for a payments system, in numbers?
 2. Can we measure it and get paged before customers notice?
@@ -37,28 +37,32 @@ Client --> ALB (TLS) --> EKS: payments-api --> RDS Postgres (Multi-AZ)
 | Duplicate transfers per idempotency key | 0 |
 | Ledger reconciled with processor within 5 minutes | 99.95% |
 
-Details: [docs/slo.md](docs/slo.md) and [docs/error-budget-policy.md](docs/error-budget-policy.md).
+Details: [docs/slo.md](docs/slo.md) and [docs/error-budget-policy.md](docs/error-budget-policy.md). When an alert fires: [docs/runbook.md](docs/runbook.md).
 
 ## Roadmap
 
-- [ ] SRE-101 Define SLOs and error budgets
-- [ ] SRE-102 Instrument services and deploy observability
-- [ ] SRE-103 Burn-rate alerting and runbooks
-- [ ] SRE-104 Reproduce duplicate transfers during database failover
-- [ ] SRE-105 Postmortem and idempotency fix, chaos test rerun
-- [ ] SRE-106 Error budget policy
+Epic: SRE-550.
+
+- [x] SRE-551 Define SLOs ([docs/slo.md](docs/slo.md))
+- [x] SRE-552 Datadog: agent, APM tracing, transfer metrics, dashboard as code
+- [x] SRE-553 SLOs and burn-rate alerts in Datadog, as code
+- [x] SRE-554 Alert runbook ([docs/runbook.md](docs/runbook.md))
+- [ ] SRE-555 Chaos test (reproduce duplicate transfers during database failover) and postmortem
+
+Future work (no ticket yet):
+
+- Idempotency: reject reused client references, then rerun the chaos test
+- Error budget policy
 
 ## Repository layout
 
 ```text
-terraform/      modules/ (network, eks, rds) and envs/dev
-services/       payments-api, reconciler
+terraform/      modules/ (network, eks, rds, datadog-dashboard, datadog-slos), envs/dev (AWS), envs/local (Datadog)
+services/       payments-api, web console, reconciler
 k8s/            Kubernetes manifests
-observability/  Datadog SLOs, monitors, dashboards as code
 chaos/          chaos experiments and k6 load tests
-runbooks/       one runbook per alert
 postmortems/    blameless incident write-ups
-docs/           SLOs, error budget policy, architecture decisions
+docs/           SLOs, alert runbook (docs/runbook.md), error budget policy
 ```
 
 ## Run it
@@ -84,10 +88,10 @@ docker compose up --build
 
 - **APM:** `payments-api` is traced automatically (Express requests and Postgres queries) as service `payments-api`, env `local`.
 - **Logs:** all containers' logs are collected. `payments-api` logs carry trace IDs, so you can jump from a trace to its logs.
-- **Metrics:** `dimeflo.transfers.created` counts every transfer. `dimeflo.transfers.duplicate` counts transfers whose reference was already used: the SRE-104 double-payment bug.
+- **Metrics:** `dimeflo.transfers.created` counts every transfer. `dimeflo.transfers.duplicate` counts transfers whose reference was already used: the double-payment bug reproduced in SRE-555.
+- **Alerts:** SLO burn-rate and duplicate-transfer monitors. Each alert links to its section of the **[runbook](docs/runbook.md)**.
+- **As code:** the dashboard is in `terraform/modules/datadog-dashboard` (SRE-552); the SLOs and monitors are in `terraform/modules/datadog-slos` (SRE-553). Both are applied from `terraform/envs/local`.
 
 `.env` is git-ignored. Never commit a real API key.
 
-## Credits
 
-The infrastructure approach was informed by the Utrains SRE-LAB training lab. DimeFlo is a separate codebase focused on payments reliability.

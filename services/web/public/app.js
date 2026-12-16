@@ -151,8 +151,8 @@ function readForm() {
     fromAccount: $("from").value,
     toAccount: $("to").value,
     amountPence: Math.round(pounds * 100),
-    // One reference per payment. Today the API stores it but doesn't enforce it (SRE-104).
-    // After SRE-105 it becomes the idempotency key.
+    // One reference per payment. Today the API stores it but doesn't enforce it (SRE-555).
+    // Future work: the API uses it as the idempotency key.
     clientReference: `web-${crypto.randomUUID()}`,
   };
 }

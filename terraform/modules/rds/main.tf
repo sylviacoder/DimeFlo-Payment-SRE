@@ -38,7 +38,7 @@ resource "aws_db_instance" "this" {
   # so it never appears in Terraform state or in git.
   manage_master_user_password = true
 
-  # Multi-AZ gives a standby to fail over to. Needed for the failover chaos test (SRE-104).
+  # Multi-AZ gives a standby to fail over to. Needed for the failover chaos test (SRE-555).
   multi_az = var.multi_az
 
   db_subnet_group_name   = aws_db_subnet_group.this.name

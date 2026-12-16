@@ -1,7 +1,7 @@
 ---
 name: Incident
 about: Something broke (or a chaos test broke it)
-title: "SRE-1xx (Incident): "
+title: "SRE-5xx (Incident): "
 labels: incident
 ---
 

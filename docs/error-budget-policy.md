@@ -1,3 +1,3 @@
 # Error budget policy
 
-To be written in SRE-106.
+Future work: not written yet, and there's no ticket for it.

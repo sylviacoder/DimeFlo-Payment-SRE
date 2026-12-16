@@ -10,9 +10,9 @@ class TransferError extends Error {
 
 // Moves money between two accounts in one database transaction.
 //
-// KNOWN GAP (deliberate, see SRE-104): clientReference is recorded but not enforced.
+// KNOWN GAP (deliberate, reproduced in SRE-555): clientReference is recorded but not enforced.
 // If the client retries after a timeout, the same payment is applied twice.
-// SRE-105 fixes this with an idempotency key.
+// Future work: enforce it as an idempotency key.
 async function createTransfer({ fromAccount, toAccount, amountPence, currency, clientReference }) {
   const client = await pool.connect();
   try {

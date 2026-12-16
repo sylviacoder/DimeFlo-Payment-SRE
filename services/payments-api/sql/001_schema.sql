@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS accounts (
 CREATE TABLE IF NOT EXISTS transfers (
   id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   -- Reference the client sends with each payment. Stored but NOT unique yet:
-  -- that gap is what lets a retried request create a duplicate transfer (SRE-104).
-  -- SRE-105 turns this into an enforced idempotency key.
+  -- that gap is what lets a retried request create a duplicate transfer (SRE-555).
+  -- Future work: turn this into an enforced idempotency key.
   client_reference TEXT,
   from_account_id  BIGINT      NOT NULL REFERENCES accounts(id),
   to_account_id    BIGINT      NOT NULL REFERENCES accounts(id),
