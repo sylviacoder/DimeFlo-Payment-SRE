@@ -3,3 +3,8 @@ variable "datadog_site" {
   type        = string
   default     = "datadoghq.com"
 }
+
+variable "alert_notify" {
+  description = "Who gets SLO and duplicate alerts, in Datadog @-notation (e.g. \"@you@example.com\"). Set with TF_VAR_alert_notify in .env; never hardcode it."
+  type        = string
+}
