@@ -1,6 +1,6 @@
 # SRE-555 chaos test plan: slow responses + client retries
 
-**Status:** plan only, not run yet.
+**Status:** run on 2026-12-18. Results: [2026-12-18-latency-retries-duplicates.md](2026-12-18-latency-retries-duplicates.md)
 **Environment:** local `docker compose` stack only (service `payments-api`, env `local`).
 **Runbook:** [docs/runbook.md](../runbook.md)
 

@@ -36,7 +36,9 @@ Burn rate is how fast the error budget is being spent. **1x** would use exactly 
 - **Fast burn: above 14.4x for 1 hour, still true over the last 5 minutes.** That's 2% of the month's budget in an hour; at that pace it's all gone in about 2 days. Something is broken now. **P1: start immediately.**
 - **Slow burn: above 6x for 6 hours, still true over the last 30 minutes.** That's 5% of the budget in 6 hours; all gone in about 5 days. A steady leak. **P2: fix it the same working day, not at 3am.**
 - If both fire, treat it as fast burn.
-- After the fix, a fast-burn alert clears within about 5 minutes and a slow-burn alert within about 30 minutes, once the short window drops below the threshold.
+- After the fix, a fast-burn alert clears within about 5–8 minutes and a slow-burn alert within about 30 minutes, once the **short** window drops below the threshold. The long window can still look terrible at that point (73.63x in SRE-555 while the 5 m window was 0.5x); that's normal, not a relapse.
+- **Timing (measured in SRE-555):** alerts arrived 2–3 minutes after the fault started. When an alert fires, assume the problem began a few minutes earlier.
+- **Recovery emails say "Resolved".** (Before the SRE-555 wording fix was applied, they repeated the alert text. If you get an old-style email, check the subject for alert or recovery.) A duplicate-transfer recovery only means no *new* duplicates: the existing ones still need [reconciling](#3-reconcile).
 
 ## Availability SLO burn rate
 
@@ -98,6 +100,8 @@ Burn rate is how fast the error budget is being spent. **1x** would use exactly 
 **What it means:** too many `POST /transfers` requests are taking 300 ms or longer. The SLO: 99% under 300 ms over 30 days, so the budget is about 1 slow payment in 100.
 
 **User impact:** "Send" feels slow. Slow responses make people click again and make clients time out and retry. With no idempotency yet, each retry is a **duplicate transfer**, so check the duplicate monitor too.
+
+**Don't trust a green availability SLO here.** It only counts server 5xx. A response slower than the client's timeout (1 s for k6) is a failure for the client but a success for the SLO. In SRE-555, clients saw 67% failures while availability stayed at 100%. If p99 latency is above 1 s, treat payments as failing.
 
 ### Confirm (2 minutes)
 
@@ -236,5 +240,6 @@ The monitor clears once 5 minutes pass with no new duplicates.
 - No on-call rotation or escalation contacts.
 - No error budget policy yet (future work).
 - No server-side block on reused `clientReference` (future work).
+- The availability SLI is server-side only, so client timeouts don't count against it (future work: a timeout-aware SLI; see the [SRE-555 postmortem](postmortems/2026-12-18-latency-retries-duplicates.md)).
 - No refund or reversal endpoint, and no reconciler job.
 - This runbook only covers the local compose stack. Kubernetes isn't sending data to Datadog yet.

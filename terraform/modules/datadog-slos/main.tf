@@ -139,11 +139,18 @@ resource "datadog_monitor" "burn_rate" {
     critical = each.value.threshold
   }
 
+  # Separate alert and recovery text, so a recovery email never reads like a new problem.
   message = <<-EOT
+    {{#is_alert}}
     **What's wrong:** ${each.value.name} is burning its error budget at {{value}}x the sustainable rate (alert above ${each.value.threshold}x, over ${each.value.long} and confirmed over the last ${each.value.short}). At this rate it uses ${each.value.budget}.
 
-    **SLO:** ${each.value.summary}.
     **Current burn rate:** {{value}}x (threshold {{threshold}}x)
+    {{/is_alert}}
+    {{#is_recovery}}
+    **Resolved:** ${each.value.name} is no longer burning its error budget above ${each.value.threshold}x: the last ${each.value.short} is back under the threshold. The ${each.value.long} window can stay high for a while; that's expected. Check the SLO page for how much budget was used.
+    {{/is_recovery}}
+
+    **SLO:** ${each.value.summary}.
     **SLO status:** https://app.${var.datadog_site}/slo?slo_id=${each.value.id}
     **Runbook:** ${var.runbook_url}#${each.value.anchor}
 
@@ -167,10 +174,16 @@ resource "datadog_monitor" "duplicate_transfers" {
   }
 
   message = <<-EOT
+    {{#is_alert}}
     **What's wrong:** ${var.service} applied a payment twice: a transfer was created with a client reference that was already used. A customer has been charged twice.
 
-    **SLO:** Correctness: every payment is applied exactly once, zero duplicate transfers, no error budget (docs/slo.md).
     **Current value:** {{value}} duplicate transfer(s) in the last 5 minutes (allowed: 0)
+    {{/is_alert}}
+    {{#is_recovery}}
+    **Resolved:** no new duplicate transfers in the last 5 minutes. **The duplicates already created are still there:** reconcile them using the runbook before closing the incident.
+    {{/is_recovery}}
+
+    **SLO:** Correctness: every payment is applied exactly once, zero duplicate transfers, no error budget (docs/slo.md).
     **Runbook:** ${var.runbook_url}#duplicate-transfers
 
     ${var.notify}
