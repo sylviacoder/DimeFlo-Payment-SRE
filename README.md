@@ -61,8 +61,8 @@ terraform/      modules/ (network, eks, rds, datadog-dashboard, datadog-slos), e
 services/       payments-api, web console, reconciler
 k8s/            Kubernetes manifests
 chaos/          chaos experiments and k6 load tests
-postmortems/    blameless incident write-ups
-docs/           SLOs, alert runbook (docs/runbook.md), error budget policy
+docs/           SLOs, alert runbook (docs/runbook.md), error budget policy,
+                postmortems and chaos test plans (docs/postmortems/)
 ```
 
 ## Run it

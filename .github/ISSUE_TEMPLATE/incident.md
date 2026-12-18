@@ -20,4 +20,4 @@ Who was affected, how many, for how long.
 ## Error budget consumed
 
 ## Postmortem
-Link to `postmortems/<date>-<slug>.md`.
+Link to `docs/postmortems/<date>-<slug>.md` (start from `docs/postmortems/TEMPLATE.md`).

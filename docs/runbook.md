@@ -229,7 +229,7 @@ The monitor clears once 5 minutes pass with no new duplicates.
 ### 4. Escalate: always
 
 - **Now:** the payments-api owner. In a real environment, also whoever handles customer refunds and communication. *Gap:* these contacts aren't defined yet.
-- Write it up with [postmortems/TEMPLATE.md](../postmortems/TEMPLATE.md). The permanent fix (an idempotency key) is future work.
+- Write it up with [docs/postmortems/TEMPLATE.md](postmortems/TEMPLATE.md). The permanent fix (an idempotency key) is future work.
 
 ## Known gaps
 
